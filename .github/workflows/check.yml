@@ -1,0 +1,24 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build and check the example
+        run: |
+          python scripts/build_profile.py examples/blueshift.profile.json /tmp/blueshift.html
+          python scripts/verify_geometry.py /tmp/blueshift.html
+          python scripts/render_check.py /tmp/blueshift.html --no-browser
+      - name: Scan this repository
+        run: python scripts/scan_repo.py . -o /tmp/inventory.md

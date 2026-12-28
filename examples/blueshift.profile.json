@@ -1,0 +1,886 @@
+{
+  "meta": {
+    "slug": "blueshift",
+    "eyebrow": "BLUESHIFT — repository profile",
+    "title": "How BLUESHIFT works",
+    "subtitle": "Workflow, tech stack, authentication, data flows, records, the framework, and how the simulator is run, fails and is checked.",
+    "page_title": "BLUESHIFT — repository profile"
+  },
+  "document_control": {
+    "document_title": "BLUESHIFT — repository profile",
+    "document_id": "RP-BLUESHIFT-20261221",
+    "version": "0.3",
+    "status": "Draft",
+    "classification": "[Internal] — confirm before sharing",
+    "prepared_by": "[Add name]",
+    "owner": "[Add repository owner]",
+    "reviewers": "[placeholders]",
+    "approver": "[placeholders]",
+    "distribution": "[placeholders]",
+    "repository": "blueshift (GitHub)",
+    "ref": "main",
+    "commit": "b00a983ad7a56565444b00c7370efc0ad3d6d699",
+    "snapshot_date": "2026-12-21",
+    "generated_on": "2026-12-25",
+    "generated_with": "profile-repo skill 1.1",
+    "next_review": "When the repository changes materially, or before a design or security review",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "2026-12-21",
+        "author": "[Add name]",
+        "change": "First profile from the repository snapshot."
+      },
+      {
+        "version": "0.2",
+        "date": "2026-12-25",
+        "author": "[Add name]",
+        "change": "Re-profiled the same snapshot. Dropped the bind address, kept only outside entities on the context diagram, and corrected the unit-test count."
+      },
+      {
+        "version": "0.3",
+        "date": "2026-12-25",
+        "author": "[Add name]",
+        "change": "Re-profiled the same snapshot with skill 1.1. Added operations, failure and quality-gate sections, and used the status words running locally and built, optional."
+      }
+    ],
+    "notes": [
+      {
+        "lead": "Built from repository contents only.",
+        "text": "Status describes the snapshot date."
+      },
+      "Items in [brackets] are placeholders for the owner.",
+      "No secrets or internal hosts by design.",
+      "Snapshot date is the latest file date from the repository scan."
+    ]
+  },
+  "summary": {
+    "eyebrow": "At a glance",
+    "heading": "What BLUESHIFT does",
+    "paragraphs": [
+      "BLUESHIFT simulates a Security Operations Center shift as a business process. Scenario alerts arrive in a queue, get triaged, investigated, contained, eradicated, recovered and reviewed, with a human approver deciding every disruptive action."
+    ],
+    "table": {
+      "columns": ["Step", "Done by", "What happens"],
+      "rows": [
+        ["1 Arrive and queue", "CODE", "Scenario alerts enter the shift clock and the priority queue."],
+        ["2 Triage", "AI AGENT", "The L1 analyst checks SIEM, asset and intel data and closes false positives or escalates."],
+        ["3 Investigate", "AI AGENT", "The L2 investigator confirms the threat and recommends a playbook-allowed containment action."],
+        ["4 Contain", "AI AGENT + PERSON", "The IR Lead raises the request, the SOC Manager advises, a human approves or denies disruptive actions."],
+        ["5 Recover and review", "CODE + AI AGENT", "Containment executes, eradication and recovery follow, and the SOC Manager writes the after-action review."]
+      ]
+    },
+    "bullets": [
+      {
+        "lead": "Running locally (2026-12-21):",
+        "text": "the dashboard, API and simulator serve one operator on the same machine."
+      },
+      {
+        "lead": "Built, optional (2026-12-21):",
+        "text": "the Neo4j coverage graph falls back to SQLite when the database is missing or unreachable."
+      },
+      {
+        "lead": "Designed, not built (2026-12-21):",
+        "text": "dual-model brute force with a judge model is Proposed in ADR-0008."
+      },
+      {
+        "lead": "Planned (2026-12-21):",
+        "text": "multi-user auth, roles and a shared Postgres store are on the Later roadmap."
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Under the hood",
+        "paragraphs": [
+          "A LangGraph state machine runs one case through eight nodes; every agent step is a deepagents role with its own tools and a RunbookGuard middleware that blocks tool calls outside the role and playbook allowlists. Scenarios, prompts, runbooks and FIELD NOTES are YAML content validated by Pydantic, and run history lives in SQLite."
+        ],
+        "bullets": [
+          "The runbook is authoritative; knowledge-base notes are advisory evidence only.",
+          "42 unit tests cover the MITRE catalog, playbook selection, authorization, schemas, prompts, store, knowledge base and coverage graph."
+        ]
+      }
+    ]
+  },
+  "figures": [
+    {
+      "type": "grid",
+      "role": "workflow",
+      "id": "flow",
+      "eyebrow": "Workflow",
+      "heading": "One alert becomes a closed case",
+      "title": "Workflow: one alert through the SOC shift",
+      "desc": "From an alert arriving in the shift queue to containment, with a human approval gate and the playbook runbook.",
+      "columns": 4,
+      "nodes": [
+        {
+          "id": "llm",
+          "row": 0,
+          "col": 0,
+          "kind": "external",
+          "eyebrow": "OUTSIDE SYSTEM",
+          "name": "Model endpoint",
+          "sub": ["OpenAI-compatible", "chat completions"]
+        },
+        {
+          "id": "triage",
+          "row": 0,
+          "col": 1,
+          "kind": "step",
+          "eyebrow": "2 · AI AGENT",
+          "name": "L1 triage",
+          "sub": ["reads the alert", "queries SIEM and assets"]
+        },
+        {
+          "id": "investigate",
+          "row": 0,
+          "col": 2,
+          "kind": "step",
+          "eyebrow": "3 · AI AGENT",
+          "name": "L2 investigation",
+          "sub": ["checks intel and IOCs", "recommends containment"]
+        },
+        {
+          "id": "request",
+          "row": 0,
+          "col": 3,
+          "kind": "focal",
+          "eyebrow": "4 · CODE",
+          "name": "Containment request",
+          "sub": ["playbook picks action", "asks approval if disruptive"]
+        },
+        {
+          "id": "queue",
+          "row": 1,
+          "col": 0,
+          "kind": "step",
+          "eyebrow": "1 · CODE",
+          "name": "Arrive and queue",
+          "sub": ["shift clock opens", "priority dispatch"]
+        },
+        {
+          "id": "runbook",
+          "row": 1,
+          "col": 1,
+          "colspan": 2,
+          "kind": "store",
+          "eyebrow": "STORE",
+          "name": "Playbook runbook",
+          "sub": ["role allowlists, allowed actions, approval matrix"]
+        },
+        {
+          "id": "execute",
+          "row": 1,
+          "col": 3,
+          "kind": "step",
+          "eyebrow": "5 · CODE",
+          "name": "Execute containment",
+          "sub": ["isolate, block, disable", "then eradicate, recover"]
+        },
+        {
+          "id": "approver",
+          "row": 2,
+          "col": 3,
+          "kind": "person",
+          "eyebrow": "PERSON",
+          "name": "Human approver",
+          "sub": ["approves or denies", "disruptive actions"]
+        }
+      ],
+      "edges": [
+        ["queue", "triage", "ALERT", "muted", "solid", "end"],
+        ["triage", "llm", "PROMPT", "link", "solid", "end"],
+        ["triage", "investigate", "ESCALATION", "muted", "solid", "end"],
+        ["investigate", "request", "PROPOSAL", "muted", "solid", "end"],
+        ["runbook", "triage", "RULES", "muted", "solid", "end"],
+        ["runbook", "request", "PLAYBOOK", "muted", "solid", "end"],
+        ["request", "execute", "CONTAIN", "muted", "solid", "end"],
+        ["approver", "execute", "APPROVAL", "muted", "solid", "end"]
+      ],
+      "legend": {
+        "kinds": {
+          "external": "Outside system",
+          "step": "Step in the repository",
+          "focal": "Step that creates the value",
+          "store": "Shared store",
+          "person": "Person who decides"
+        },
+        "edges": {
+          "link": "Crosses the system edge",
+          "muted": "Internal flow"
+        }
+      },
+      "caption": [
+        "Read left to right after the queue: L1 triage calls the model endpoint; the runbook gates each stage and picks the containment action.",
+        "The human approver pauses the graph only when the action is disruptive; a denial routes straight to review. After-action review follows recovery and is left off this figure."
+      ]
+    },
+    {
+      "type": "stack",
+      "role": "stack",
+      "id": "stack",
+      "eyebrow": "Tech stack",
+      "heading": "Seven layers, from people to platform",
+      "title": "Tech stack: seven layers",
+      "desc": "Layers from people and UI down to platform and delivery, with pinned versions from the manifests.",
+      "layers": [
+        {
+          "kind": "person",
+          "name": "People and UI",
+          "desc": "Operator and the surfaces they use",
+          "items": [
+            {"name": "Web dashboard", "role": "single-file war room"},
+            {"name": "BLUESHIFT.app", "role": "macOS wrapper"}
+          ]
+        },
+        {
+          "kind": "step",
+          "name": "Entry points",
+          "desc": "HTTP API, SSE stream and launcher",
+          "items": [
+            {"name": "FastAPI", "version": "0.168.3", "role": "API and SSE"},
+            {"name": "Uvicorn", "version": "0.58.0", "role": "ASGI server"},
+            {"name": "run.sh", "role": "local launcher"}
+          ]
+        },
+        {
+          "kind": "focal",
+          "name": "Core engine",
+          "desc": "Case graph and role agents",
+          "items": [
+            {"name": "LangGraph", "version": "1.3.5", "role": "case state machine"},
+            {"name": "deepagents", "version": "0.7.53", "role": "role agents + guard"},
+            {"name": "LangChain", "version": "1.7.0", "role": "middleware and tools"}
+          ]
+        },
+        {
+          "kind": "step",
+          "name": "Tools and integrations",
+          "desc": "Clients the engine calls",
+          "items": [
+            {"name": "openai", "version": "3.74.1", "role": "model client"},
+            {"name": "neo4j", "version": "6.4.1", "role": "coverage graph driver"},
+            {"name": "python-dotenv", "version": "1.2.4", "role": "loads repo .env"}
+          ]
+        },
+        {
+          "kind": "external",
+          "name": "Outside services",
+          "desc": "Run by others, reached over the network",
+          "items": [
+            {"name": "Model endpoint", "role": "OpenAI-compatible"},
+            {"name": "Neo4j", "role": "optional coverage graph"}
+          ]
+        },
+        {
+          "kind": "store",
+          "name": "Data and secrets",
+          "desc": "Content, catalog and run history",
+          "items": [
+            {"name": "SQLite", "role": "runs and KB (FTS5)"},
+            {"name": "ATT&CK catalog", "version": "v20.1", "role": "855 techniques"},
+            {"name": "YAML content", "role": "scenarios, runbooks, prompts"}
+          ]
+        },
+        {
+          "kind": "step",
+          "name": "Platform and delivery",
+          "desc": "Runtime, tests and CI",
+          "items": [
+            {"name": "Python", "version": "3.14", "role": "runtime"},
+            {"name": "unittest", "role": "42 regression tests"},
+            {"name": "GitHub Actions", "role": "unit tests CI"}
+          ]
+        }
+      ],
+      "caption": [
+        "Versions come from requirements.txt and the CI workflow; Python 3.14 is the CI target.",
+        "Developer tooling such as screenshot scripts is left out of the picture."
+      ]
+    },
+    {
+      "type": "grid",
+      "role": "dfd",
+      "id": "dfd",
+      "eyebrow": "DFD level 0",
+      "heading": "What crosses the system edge",
+      "title": "Context diagram: data crossing the system edge",
+      "desc": "BLUESHIFT as Process 0 with the people and outside systems that exchange data with it.",
+      "columns": 3,
+      "nodes": [
+        {
+          "id": "human",
+          "row": 0,
+          "col": 1,
+          "kind": "person",
+          "eyebrow": "PERSON · OPERATOR",
+          "name": "Human operator",
+          "sub": ["runs shifts, approves"]
+        },
+        {
+          "id": "llm",
+          "row": 1,
+          "col": 0,
+          "kind": "external",
+          "eyebrow": "EXTERNAL · MODEL",
+          "name": "Model endpoint",
+          "sub": ["OpenAI-compatible LLM"]
+        },
+        {
+          "id": "process0",
+          "row": 1,
+          "col": 1,
+          "rowspan": 2,
+          "kind": "focal",
+          "eyebrow": "PROCESS 0",
+          "name": "BLUESHIFT simulator",
+          "sub": ["runs a SOC shift as a process", "and gates containment"]
+        },
+        {
+          "id": "neo4j",
+          "row": 1,
+          "col": 2,
+          "kind": "external",
+          "eyebrow": "EXTERNAL · GRAPH",
+          "name": "Neo4j coverage graph",
+          "sub": ["optional, falls back to SQLite"]
+        },
+        {
+          "id": "judge",
+          "row": 3,
+          "col": 0,
+          "kind": "optional",
+          "eyebrow": "OPTIONAL · PLANNED",
+          "name": "Judge model",
+          "sub": ["ADR-0008, not built"]
+        }
+      ],
+      "edges": [
+        ["human", "process0", "COMMANDS", "link", "solid", "end"],
+        ["process0", "human", "SNAPSHOTS", "link", "solid", "end"],
+        ["process0", "llm", "PROMPTS", "link", "solid", "end"],
+        ["llm", "process0", "DECISIONS", "link", "solid", "end"],
+        ["process0", "neo4j", "PROJECTION", "link", "solid", "end"],
+        ["neo4j", "process0", "COVERAGE", "link", "solid", "end"],
+        ["judge", "process0", "VERDICTS", "link", "dashed", "end"]
+      ],
+      "legend": {
+        "kinds": {
+          "focal": "The system",
+          "external": "Outside entity",
+          "person": "Person who calls it",
+          "optional": "Planned or not live"
+        },
+        "edges": {
+          "link": "Data flow",
+          "link-dashed": "Not live yet"
+        }
+      },
+      "caption": [
+        "Solid lines are live data flows; the dashed flow from the judge model is proposed in ADR-0008 and not built.",
+        "YAML content, SQLite, FIELD NOTES and the ops scripts live inside the system and are not shown at this level."
+      ]
+    },
+    {
+      "type": "grid",
+      "role": "erd",
+      "id": "erd",
+      "eyebrow": "ERD level 0",
+      "heading": "The records a shift reads, writes and produces",
+      "title": "ERD level 0: records and relationships",
+      "desc": "Eight records with real field names and crow's-foot relationships.",
+      "columns": 3,
+      "notation": "erd",
+      "nodes": [
+        {
+          "id": "scenario",
+          "row": 0,
+          "col": 1,
+          "kind": "external",
+          "eyebrow": "EXTERNAL · CONTENT",
+          "name": "Scenario",
+          "key": "id · name · company · alerts",
+          "sub": ["loaded from scenarios.yaml"]
+        },
+        {
+          "id": "alert",
+          "row": 1,
+          "col": 1,
+          "kind": "step",
+          "eyebrow": "STEP · 1 OPENED",
+          "name": "Alert",
+          "key": "id · severity · entity · mitre",
+          "sub": ["one case per alert"]
+        },
+        {
+          "id": "playbook",
+          "row": 1,
+          "col": 0,
+          "kind": "external",
+          "eyebrow": "EXTERNAL · CONTENT",
+          "name": "Playbook",
+          "key": "name · priority · allowed_actions",
+          "sub": ["selected per alert"]
+        },
+        {
+          "id": "case",
+          "row": 2,
+          "col": 1,
+          "kind": "step",
+          "eyebrow": "STEP · 2 TRACKED",
+          "name": "Case",
+          "key": "id · alert_id · stage · outcome",
+          "sub": ["timeline and approval"]
+        },
+        {
+          "id": "approval",
+          "row": 2,
+          "col": 0,
+          "kind": "step",
+          "eyebrow": "STEP · 3 DECIDED",
+          "name": "ApprovalRecord",
+          "key": "status · by · rationale · at",
+          "sub": ["human or auto decision"]
+        },
+        {
+          "id": "report",
+          "row": 3,
+          "col": 0,
+          "kind": "step",
+          "eyebrow": "STEP · 4 WRITTEN",
+          "name": "Report",
+          "key": "executive_summary · findings",
+          "sub": ["after-action review"]
+        },
+        {
+          "id": "runrecord",
+          "row": 3,
+          "col": 1,
+          "kind": "focal",
+          "eyebrow": "MAIN OUTPUT",
+          "name": "RunRecord",
+          "key": "run_id · kind · status · metrics",
+          "sub": ["saved in SQLite"]
+        },
+        {
+          "id": "kbentry",
+          "row": 3,
+          "col": 2,
+          "kind": "store",
+          "eyebrow": "STORE",
+          "name": "KBEntry",
+          "key": "id · kind · status · outcome",
+          "sub": ["FIELD NOTES memory"]
+        }
+      ],
+      "edges": [
+        ["scenario", "alert", "CONTAINS", "muted", "solid", "none", "one", "one_many"],
+        ["alert", "playbook", "USES", "muted", "solid", "none", "many", "one"],
+        ["alert", "case", "OPENS", "muted", "solid", "none", "one", "one"],
+        ["case", "approval", "RECORDS", "muted", "solid", "none", "one", "zero_one"],
+        ["case", "runrecord", "SAVED IN", "muted", "solid", "none", "many", "one"],
+        ["runrecord", "report", "PRODUCES", "muted", "solid", "none", "one", "one"],
+        ["runrecord", "kbentry", "INGESTS", "muted", "solid", "none", "one", "one_many"]
+      ],
+      "legend": {
+        "kinds": {
+          "external": "Lives outside",
+          "step": "Built in each run",
+          "focal": "Main output",
+          "store": "Held by the system"
+        }
+      },
+      "caption": [
+        "Shading shows where a record lives: content files (external), built in each run (step), held by the system (store). Crow's feet mark many; a circle marks optional.",
+        "Embedded lists such as timeline entries and metrics are left out."
+      ]
+    }
+  ],
+  "authentication": {
+    "eyebrow": "Authentication",
+    "heading": "No login: a localhost trust boundary",
+    "paragraphs": [
+      "BLUESHIFT has no user authentication. The FastAPI app serves the dashboard and every API route without a login, token, session cookie or API key; the launcher binds the server to localhost and opens the dashboard on the same machine, so localhost is the whole trust boundary.",
+      "Two outbound credentials are read from environment variables (a repo-root .env file is loaded at start): the model endpoint key and the optional Neo4j user and password. They authenticate the simulator to outside services; they do not identify a person.",
+      "Approval is a workflow control, not an identity check: the approval endpoint takes the approver name as free text from the dashboard and records it on the case. Agent tool calls are authorized by role: the RunbookGuard middleware checks the role allowlist and the selected playbook's allowed actions before a tool runs and records a rejection as a deviation."
+    ],
+    "table": {
+      "columns": ["Method", "Used by", "How it works"],
+      "rows": [
+        ["No sign-in", "Dashboard and API", "Every route is served on localhost with no auth middleware or session; localhost is the trust boundary."],
+        ["Model API key", "Outbound model calls", "Read from the environment and sent to the OpenAI-compatible endpoint."],
+        ["Neo4j credentials", "Optional coverage graph", "User and password from environment variables; a failed connection degrades to the SQLite fallback."],
+        ["Free-text approver", "Approval endpoint", "The dashboard sends the approver name as free text; the server records it on the case without verifying identity."],
+        ["Role allowlists", "Agent tool calls", "RunbookGuard blocks tools outside the role allowlist and actions outside the selected playbook."]
+      ]
+    },
+    "bullets": [
+      {
+        "lead": "Enforced:",
+        "text": "role tool allowlists, playbook action allowlists and the human approval gate for disruptive actions."
+      },
+      {
+        "lead": "Missing:",
+        "text": "user accounts, sessions, API keys, role-based access and an audit log of who called the API; multi-user auth is a Later roadmap item."
+      },
+      "The knowledge-base verify and deprecate endpoints are open to any local caller for the same reason."
+    ],
+    "figure": {
+      "type": "grid",
+      "id": "trust",
+      "eyebrow": "Trust boundary",
+      "heading": "What a local process can reach without proving identity",
+      "title": "Trust boundary: localhost only, two outbound credentials",
+      "desc": "The dashboard, API, YAML content and SQLite sit inside a no-sign-in boundary; the model endpoint and Neo4j graph sit outside it and are reached with stored credentials.",
+      "columns": 4,
+      "nodes": [
+        {
+          "id": "operator",
+          "row": 0,
+          "col": 0,
+          "kind": "person",
+          "eyebrow": "PERSON",
+          "name": "Local operator",
+          "sub": ["same machine", "opens the dashboard"]
+        },
+        {
+          "id": "dash",
+          "row": 0,
+          "col": 1,
+          "kind": "step",
+          "eyebrow": "UI",
+          "name": "Web dashboard",
+          "sub": ["single HTML file"]
+        },
+        {
+          "id": "api",
+          "row": 0,
+          "col": 2,
+          "kind": "focal",
+          "eyebrow": "SERVER",
+          "name": "FastAPI app",
+          "sub": ["no login, no session"]
+        },
+        {
+          "id": "llm",
+          "row": 0,
+          "col": 3,
+          "kind": "external",
+          "eyebrow": "EXTERNAL · MODEL",
+          "name": "Model endpoint",
+          "sub": ["API key from env"]
+        },
+        {
+          "id": "yaml",
+          "row": 1,
+          "col": 1,
+          "kind": "store",
+          "eyebrow": "CONFIG",
+          "name": "YAML content",
+          "sub": ["scenarios, runbooks"]
+        },
+        {
+          "id": "sqlite",
+          "row": 1,
+          "col": 2,
+          "kind": "store",
+          "eyebrow": "STORE",
+          "name": "SQLite",
+          "sub": ["runs and FIELD NOTES"]
+        },
+        {
+          "id": "neo4j",
+          "row": 1,
+          "col": 3,
+          "kind": "external",
+          "eyebrow": "EXTERNAL · GRAPH",
+          "name": "Neo4j graph",
+          "sub": ["user and password"]
+        }
+      ],
+      "edges": [
+        ["operator", "dash", "LOCAL UI", "muted", "solid", "end"],
+        ["dash", "api", "HTTP + SSE", "muted", "solid", "end"],
+        ["yaml", "api", "CONFIG", "muted", "solid", "end"],
+        ["sqlite", "api", "RUNS, KB", "muted", "solid", "end"],
+        ["api", "llm", "API KEY", "link", "solid", "end"],
+        ["api", "neo4j", "NEO4J LOGIN", "link", "solid", "end"]
+      ],
+      "boundaries": [
+        ["local", "Localhost trust boundary", ["dash", "api", "yaml", "sqlite"]]
+      ],
+      "legend": {
+        "kinds": {
+          "person": "Local user",
+          "step": "Local UI",
+          "focal": "Server",
+          "store": "Local data",
+          "external": "Outside service"
+        },
+        "edges": {
+          "link": "Uses a stored credential",
+          "muted": "Local call"
+        },
+        "boundary": "No sign-in boundary"
+      },
+      "caption": [
+        "The dashed boundary is everything a local process can call without proving identity. Credentials leave it only to the model endpoint and the Neo4j graph."
+      ]
+    }
+  },
+  "appendices": [
+    {
+      "eyebrow": "Framework",
+      "heading": "LangGraph shapes the case lifecycle",
+      "intro": [
+        "LangGraph is the agent framework behind the case lifecycle. It provides the StateGraph, conditional edges, the checkpointer and the interrupt/resume handshake; this repository keeps the stage rules, the role allowlists, the playbook library and the approval policy."
+      ],
+      "figure": {
+        "type": "grid",
+        "id": "langgraph",
+        "eyebrow": "Framework boundary",
+        "heading": "What LangGraph runs and what the project keeps",
+        "title": "LangGraph boundary: case graph, helpers and outputs",
+        "desc": "The case graph and its helper nodes inside a boundary, with the alert as input and the closed case and after-action report as outputs.",
+        "columns": 4,
+        "nodes": [
+          {
+            "id": "alert",
+            "row": 0,
+            "col": 0,
+            "kind": "external",
+            "eyebrow": "INPUT",
+            "name": "Alert",
+            "sub": ["scenario event", "severity, entity"]
+          },
+          {
+            "id": "graph",
+            "row": 1,
+            "col": 1,
+            "kind": "step",
+            "eyebrow": "COORDINATOR",
+            "name": "Case graph",
+            "sub": ["LangGraph StateGraph"]
+          },
+          {
+            "id": "nodes",
+            "row": 0,
+            "col": 2,
+            "kind": "step",
+            "eyebrow": "HELPER",
+            "name": "Stage nodes",
+            "sub": ["triage to review"]
+          },
+          {
+            "id": "routes",
+            "row": 1,
+            "col": 2,
+            "kind": "step",
+            "eyebrow": "HELPER",
+            "name": "Conditional routes",
+            "sub": ["false positive, approval"]
+          },
+          {
+            "id": "checkpoint",
+            "row": 2,
+            "col": 2,
+            "kind": "step",
+            "eyebrow": "HELPER",
+            "name": "MemorySaver",
+            "sub": ["checkpoint per case"]
+          },
+          {
+            "id": "case",
+            "row": 3,
+            "col": 1,
+            "kind": "focal",
+            "eyebrow": "OUTPUT",
+            "name": "Closed case",
+            "sub": ["outcome and timeline"]
+          },
+          {
+            "id": "report",
+            "row": 3,
+            "col": 2,
+            "kind": "step",
+            "eyebrow": "OUTPUT",
+            "name": "After-action report",
+            "sub": ["findings, recommendations"]
+          }
+        ],
+        "edges": [
+          ["alert", "graph", "ALERT", "link", "solid", "end"],
+          ["graph", "nodes", "STATE", "muted", "solid", "end"],
+          ["graph", "routes", "EDGES", "muted", "solid", "end"],
+          ["graph", "checkpoint", "SAVES", "muted", "solid", "end"],
+          ["graph", "case", "CLOSES", "muted", "solid", "end"],
+          ["graph", "report", "REPORT", "muted", "solid", "end"]
+        ],
+        "boundaries": [
+          ["runtime", "Runs in LangGraph", ["graph", "nodes", "routes", "checkpoint"]]
+        ],
+        "annotations": [
+          [0, 1, 1, "runtime", "", ["LangGraph runs these", "nodes and edges"]]
+        ],
+        "legend": {
+          "kinds": {
+            "external": "Outside the boundary",
+            "step": "Node the framework runs",
+            "focal": "Main output"
+          },
+          "edges": {
+            "link": "Crosses the system edge",
+            "muted": "Internal flow"
+          },
+          "boundary": "Runs in LangGraph"
+        },
+        "caption": [
+          "The dashed boundary is what LangGraph runs: the case graph, stage nodes, routes and checkpointer. The project keeps the stage rules, the playbook library and the approval policy."
+        ]
+      },
+      "sections": [
+        {
+          "heading": "What LangGraph provides",
+          "table": {
+            "columns": ["Provides", "How the project uses it"],
+            "rows": [
+              ["StateGraph", "One node per case stage, compiled once per engine and keyed by case id."],
+              ["Conditional edges", "False-positive close, approval vs auto containment, denial to review."],
+              ["interrupt / resume", "The human approval gate pauses the case and resumes with the decision."],
+              ["MemorySaver checkpointer", "Keeps per-case state in memory under a thread id; not shared across processes."]
+            ]
+          }
+        },
+        {
+          "heading": "What the project adds",
+          "bullets": [
+            "A deterministic process layer owns the shift clock, SLA clocks, priority queue and metrics.",
+            "deepagents role agents (L1, L2, IR Lead, SOC Manager) with the RunbookGuard middleware.",
+            "Pydantic-validated YAML content for scenarios, prompts, runbooks and FIELD NOTES."
+          ]
+        },
+        {
+          "heading": "Things to watch",
+          "bullets": [
+            "The checkpointer is in-process memory; a restart loses a paused approval (a shared checkpointer is a Later roadmap item).",
+            "LangGraph changes state and interrupt APIs between minor releases; pin the version in requirements.txt."
+          ]
+        },
+        {
+          "heading": "Version currency",
+          "paragraphs": [
+            "Checked 2026-12-25 on PyPI: latest release 1.3.6 (2026-12-22). The repository pins langgraph 1.3.5 (2026-12-18)."
+          ]
+        }
+      ]
+    },
+    {
+      "eyebrow": "Operations",
+      "heading": "One operator starts a shift on the same machine",
+      "intro": [
+        "BLUESHIFT is running locally on the snapshot date 2026-12-21. The scan found a launcher and several command-line jobs, and no deploy files."
+      ],
+      "sections": [
+        {
+          "heading": "How a shift starts",
+          "paragraphs": [
+            "The operator runs the local launcher. It starts the web server on the same machine if it is not already up, then opens the dashboard. On macOS the unsigned app wrapper does the same thing by calling that launcher."
+          ],
+          "table": {
+            "columns": ["Entry", "Who uses it", "What it does"],
+            "rows": [
+              ["Local launcher", "Operator", "Starts the server if needed and opens the dashboard."],
+              ["macOS app wrapper", "Operator", "Calls the same launcher from a double-click."],
+              ["Manual server start", "Operator", "Starts the web app directly when the launcher is not used."],
+              ["Eval harness", "Developer", "Runs scenarios with auto-approval and writes a pass/fail report."],
+              ["Coverage graph CLI", "Developer", "Rebuilds or queries the optional coverage graph."],
+              ["Knowledge CLI", "Developer", "Seeds, searches or updates FIELD NOTES."],
+              ["Coverage analysis", "Developer", "Builds the coverage ledger and scenario proposals."],
+              ["Proposal materialize", "Developer", "Writes accepted proposals into the scenario file."],
+              ["Catalog fetch", "Developer", "Rebuilds the local ATT&CK catalog from public STIX files."]
+            ]
+          }
+        },
+        {
+          "heading": "Where it runs",
+          "bullets": [
+            {
+              "lead": "Running locally (2026-12-21):",
+              "text": "the dashboard and API serve one operator on the same machine. Localhost is the trust boundary."
+            },
+            "There is no container, cluster or hosted environment in the repository.",
+            "A shared checkpointer and a containerized deployment are Later roadmap items."
+          ]
+        }
+      ]
+    },
+    {
+      "eyebrow": "Failure and fallback",
+      "heading": "The shift keeps going when a helper fails",
+      "intro": [
+        "The simulator is built to finish a shift even when the model, the optional graph, or a report call fails. Some live state does not survive a restart."
+      ],
+      "sections": [
+        {
+          "heading": "What fails and what happens next",
+          "table": {
+            "columns": ["What fails", "What the system does", "What the operator sees"],
+            "rows": [
+              ["Model timeout or error", "Retries twice, then uses a playbook decision so the case continues.", "A feed line that the agent hit an error and used the runbook fallback."],
+              ["Model skips the decision tool", "Triage escalates; investigation proposes a playbook action; the manager advises approve.", "A decision line marked as fallback."],
+              ["After-action model call fails", "Writes a deterministic summary from the shift metrics.", "A report marked as generated by the fallback."],
+              ["Neo4j missing or unreachable", "Coverage analytics switch to SQLite and keep the same result shapes.", "Coverage views still answer; graph-only extras are reduced."],
+              ["Server restart during approval", "In-memory checkpoints are lost, so a paused approval cannot resume.", "The waiting case is gone; completed runs remain in history."]
+            ]
+          }
+        },
+        {
+          "heading": "What survives a restart",
+          "bullets": [
+            "Completed, cancelled and error runs stay in SQLite, with FIELD NOTES ingested from those runs.",
+            "YAML content, the ATT&CK catalog and verified notes stay on disk.",
+            "A paused human approval does not survive a restart, because the case checkpointer lives in process memory.",
+            "The Neo4j graph is a projection: it can be rebuilt from the files of record when the database is back."
+          ]
+        }
+      ]
+    },
+    {
+      "eyebrow": "Quality gates",
+      "heading": "Unit tests in CI, plus an optional eval harness",
+      "intro": [
+        "The repository checks contracts with 42 unit tests on every push and pull request. A separate eval harness can score live scenario runs against thresholds."
+      ],
+      "sections": [
+        {
+          "heading": "What is gated",
+          "table": {
+            "columns": ["Gate", "How it runs", "What it enforces"],
+            "rows": [
+              ["Unit tests", "CI installs the pinned packages and runs the unittest discover command on Python 3.14.", "42 tests covering catalog, playbooks, authorization, schemas, store, knowledge base and coverage fallback."],
+              ["Eval harness", "A developer runs the eval script. Default thresholds require every case to close and allow zero unapproved disruptive actions.", "SLA, triage accuracy and runbook floors default to zero unless the caller raises them."],
+              ["Live graph tests", "Optional. They run only when the operator opts in.", "Rebuild and live coverage checks against Neo4j."]
+            ]
+          }
+        },
+        {
+          "heading": "What the gates do not cover",
+          "bullets": [
+            "CI does not run the eval harness, so model quality is not a merge gate.",
+            "Default eval floors for SLA, triage accuracy and runbook adherence are zero; the example command in the harness docstring is stricter than the default.",
+            "There are no login or session tests, because the app has no authentication.",
+            "Live Neo4j checks stay off unless opted in; the unit suite uses the SQLite fallback."
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "sources": "Built from the blueshift repository snapshot dated 2026-12-21 (ref main, commit b00a983).",
+    "links": [
+      {"text": "LangGraph documentation", "url": "https://docs.langchain.com/oss/python/langgraph/overview"},
+      {"text": "deepagents on GitHub", "url": "https://github.com/langchain-ai/deepagents"}
+    ],
+    "drawn": "Drawn with the profile-repo skill 1.1."
+  },
+  "aside": "The runbook is authoritative; FIELD NOTES are advisory evidence, and no agent can verify its own memory."
+}
