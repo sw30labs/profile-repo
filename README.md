@@ -13,17 +13,19 @@ The page is print-ready and lettered A–G. When the repository has evidence, it
 
 ## Install
 
-Copy or clone this repository into your agent's skills directory. For example:
+Copy or clone this repository into your agent's skills directory. For example, for Hermes Agent or Grok:
 
 ```bash
-git clone https://github.com/sw30labs/profile-repo.git
+git clone https://github.com/sw30labs/profile-repo.git ~/.hermes/skills/profile-repo
+# or
+git clone https://github.com/sw30labs/profile-repo.git ~/.grok/skills/profile-repo
 ```
 
 Point the agent at `SKILL.md`. The scripts can also be run by hand.
 
 ## Use
 
-Do the profile work in a folder beside the repository, not inside it.
+Run the work in a folder beside the repository, not inside it — the scan reports the working tree, and outputs left in the repo make it dirty.
 
 ```bash
 python3 scripts/scan_repo.py /path/to/repo -o inventory.md
@@ -33,6 +35,8 @@ python3 scripts/render_check.py profile.html --screenshot shot.png
 ```
 
 `scan_repo.py` writes the starting inventory. The agent then reads the repository, writes `profile.json`, and builds the page. `verify_geometry.py` and `render_check.py` must both exit 0. Use `--no-browser` to skip screenshots.
+
+The run leaves four files in the sibling folder: `inventory.md`, `notes.md`, `profile.json`, and the final `profile.html` (skill version 1.1.0).
 
 Never publish secrets, tokens, internal hosts, or personal contact details on the page. `SKILL.md` and `references/` hold the full workflow.
 
