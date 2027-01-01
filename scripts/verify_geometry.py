@@ -19,8 +19,8 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-PAPER = "#f5f5f5"
-ACCENT = "#eb6c36"
+PAPER = "#f6f1ea"
+ACCENT = "#8c1d40"
 NAME_CW, SUB_CW, EYE_CW, KEY_CW, LAB_CW = 7.2, 4.7, 5.4, 5.3, 5.44
 MAX_NODES, MAX_EDGES, MAX_ACCENT = 9, 12, 2
 NS = "{http://www.w3.org/2000/svg}"

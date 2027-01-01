@@ -25,19 +25,19 @@ import sys
 from html import escape
 
 # ---------------------------------------------------------------- design tokens
-PAPER, INK, MUTED, SOFT = "#f5f5f5", "#2d3142", "#4f5d75", "#5c6578"
-ACCENT, LINK, RULE = "#eb6c36", "#2e5aa8", "rgba(45,49,66,0.10)"
-ACCENT_INK = "#b84312"
-CHIP_STROKE = "rgba(45,49,66,0.28)"
+PAPER, INK, MUTED, SOFT = "#f6f1ea", "#231a20", "#6e5b63", "#8a7680"
+ACCENT, LINK, RULE = "#8c1d40", "#2f4b7c", "rgba(35,26,32,0.12)"
+ACCENT_INK = "#6b1530"
+CHIP_STROKE = "rgba(35,26,32,0.28)"
 COLORS = {"muted": MUTED, "link": LINK, "soft": SOFT, "accent": ACCENT}
 
 TREAT = {
-    "external": f'fill="{INK}" fill-opacity="0.03" stroke="{INK}" stroke-opacity="0.30"',
-    "person": f'fill="{MUTED}" fill-opacity="0.10" stroke="{SOFT}"',
-    "step": f'fill="#ffffff" stroke="{INK}"',
-    "focal": f'fill="{ACCENT}" fill-opacity="0.10" stroke="{ACCENT}"',
-    "store": f'fill="{INK}" fill-opacity="0.05" stroke="{MUTED}"',
-    "optional": f'fill="{INK}" fill-opacity="0.02" stroke="{INK}" stroke-opacity="0.20" stroke-dasharray="4 3"',
+    "external": f'fill="#231a20" fill-opacity="0.03" stroke="#231a20" stroke-opacity="0.30"',
+    "person": f'fill="#6e5b63" fill-opacity="0.10" stroke="#8a7680"',
+    "step": f'fill="#fffdfb" stroke="#231a20"',
+    "focal": f'fill="#8c1d40" fill-opacity="0.10" stroke="#8c1d40"',
+    "store": f'fill="#231a20" fill-opacity="0.05" stroke="#6e5b63"',
+    "optional": f'fill="#231a20" fill-opacity="0.02" stroke="#231a20" stroke-opacity="0.20" stroke-dasharray="4 3"',
 }
 
 KIND_DEFAULT_LABEL = {
@@ -793,10 +793,10 @@ def build_grid(fig, slug, fig_id):
 
 SWATCH = {
     "external": f"background:rgba(45,49,66,0.03);border:1px solid rgba(45,49,66,0.30)",
-    "person": f"background:rgba(79,93,117,0.10);border:1px solid {SOFT}",
-    "step": f"background:#ffffff;border:1px solid {INK}",
-    "focal": f"background:rgba(235,108,54,0.10);border:1px solid {ACCENT}",
-    "store": f"background:rgba(45,49,66,0.05);border:1px solid {MUTED}",
+    "person": "background:rgba(110,91,99,0.10);border:1px solid #8a7680",
+    "step": "background:#fffdfb;border:1px solid #231a20",
+    "focal": "background:rgba(140,29,64,0.10);border:1px solid #8c1d40",
+    "store": "background:rgba(35,26,32,0.05);border:1px solid #6e5b63",
     "optional": f"background:rgba(45,49,66,0.02);border:1px dashed rgba(45,49,66,0.20)",
 }
 
@@ -896,7 +896,7 @@ def build_stack(fig, fig_id):
             if role and len(role) > 34:
                 fail(f"{where}: item role '{role}' is {len(role)} characters; at most 34")
             iw = max(len(label) * ITEM_CW, len(role) * SUB_CW) + 18
-            body.append(f'<rect x="{ix:.0f}" y="{y + 52}" width="{iw:.0f}" height="30" rx="4" fill="#ffffff" stroke="{CHIP_STROKE}"/>')
+            body.append(f'<rect x="{ix:.0f}" y="{y + 52}" width="{iw:.0f}" height="30" rx="4" fill="#fffdfb" stroke="{CHIP_STROKE}"/>')
             body.append(f'<text x="{ix + 8:.0f}" y="{y + 66}" class="key" fill="{INK}">{esc(nm)}'
                         + (f' <tspan fill="{SOFT}">{esc(ver)}</tspan>' if ver else '') + '</text>')
             if role:
@@ -1113,19 +1113,19 @@ def render_appendix(a, slug, index, letter_=None, name=None):
 
 
 CSS = """
-:root{--paper:#f5f5f5;--ink:#2d3142;--muted:#4f5d75;--soft:#5c6578;--accent:#eb6c36;--accent-ink:#b84312;--link:#2e5aa8;--rule:rgba(45,49,66,.10)}
+:root{--paper:#f6f1ea;--ink:#231a20;--muted:#6e5b63;--soft:#8a7680;--accent:#8c1d40;--accent-ink:#6b1530;--link:#2f4b7c;--rule:rgba(35,26,32,.12)}
 *{box-sizing:border-box}
 html{background:var(--paper)}
-body{margin:0;color:var(--ink);font-family:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.55;background:var(--paper)}
-.skip{position:absolute;left:-999px;top:8px;background:#fff;color:var(--ink);padding:6px 10px;z-index:2}
+body{margin:0;color:var(--ink);font-family:"Source Sans 3",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.55;background:var(--paper)}
+.skip{position:absolute;left:-999px;top:8px;background:#fffdfb;color:var(--ink);padding:6px 10px;z-index:2}
 .skip:focus{left:8px}
-.banner{background:var(--ink);color:var(--paper);font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:8px 28px;display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
+.banner{background:var(--ink);color:var(--paper);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:8px 28px;display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
 .page{max-width:1096px;margin:0 auto;padding:36px 28px 80px;width:100%}
 .titleblock{padding:28px 0 22px;border-bottom:1px solid var(--rule)}
-.eyebrow,.fig-eyebrow{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
-h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:1.75rem;line-height:1.15;margin:10px 0 6px;letter-spacing:-.01em}
-h2{font-family:Geist,system-ui,sans-serif;font-weight:600;font-size:17px;letter-spacing:-.005em;margin:4px 0 14px}
-h3{font-family:Geist,system-ui,sans-serif;font-weight:600;font-size:14px;margin:22px 0 8px}
+.eyebrow,.fig-eyebrow{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:400;font-size:1.75rem;line-height:1.15;margin:10px 0 6px;letter-spacing:-.01em}
+h2{font-family:"Source Sans 3",system-ui,sans-serif;font-weight:600;font-size:17px;letter-spacing:-.005em;margin:4px 0 14px}
+h3{font-family:"Source Sans 3",system-ui,sans-serif;font-weight:600;font-size:14px;margin:22px 0 8px}
 p{margin:0 0 10px;color:var(--ink)}
 .subtitle{color:var(--muted);font-size:14px;max-width:680px;overflow-wrap:anywhere}
 .toc{margin:22px 0 0;padding:14px 0 0}
@@ -1133,15 +1133,15 @@ p{margin:0 0 10px;color:var(--ink)}
 .toc li{margin:0 0 4px;break-inside:avoid}
 .toc a{color:var(--link);text-decoration:none}
 .toc a:hover{text-decoration:underline}
-.control-page{margin:30px 0 6px;padding:22px 24px;border:1px solid var(--rule);border-radius:6px;background:#fff}
+.control-page{margin:30px 0 6px;padding:22px 24px;border:1px solid var(--rule);border-radius:6px;background:#fffdfb}
 .control-page h2{margin:0 0 8px;font-size:15px}
 .control{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}
-.control th{text-align:left;font-weight:500;color:var(--soft);font-size:11px;font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:6px 16px 6px 0;vertical-align:top;width:190px}
+.control th{text-align:left;font-weight:500;color:var(--soft);font-size:11px;font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:6px 16px 6px 0;vertical-align:top;width:190px}
 .control td{padding:6px 0;border-bottom:1px solid var(--rule);color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
 .control tr:last-child td{border-bottom:0}
 .view{margin-top:52px;padding-top:22px;border-top:1px solid var(--rule)}
 .view-head{display:flex;align-items:baseline;gap:14px;margin:0 0 12px}
-.view-letter{font-family:"Instrument Serif",Georgia,serif;font-size:30px;line-height:1;color:var(--soft);min-width:24px}
+.view-letter{font-family:"Source Serif 4",Georgia,serif;font-size:30px;line-height:1;color:var(--soft);min-width:24px}
 .view-head .fig-eyebrow{margin-bottom:4px}
 .view-head h2{margin:2px 0 0}
 .auth .view-head{margin-bottom:14px}
@@ -1154,15 +1154,15 @@ figcaption p{color:var(--muted);font-size:13px;margin-bottom:6px}
 .fig-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0}
 svg.fig{width:100%;min-width:__FIG_MIN__px;height:auto;display:block;background:var(--paper);margin-top:14px}
 .fig-hint{display:none;margin:8px 0 0;color:var(--soft);font-size:12px}
-.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);font-size:11px;color:var(--muted);font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);font-size:11px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase}
 .lg-item{display:inline-flex;align-items:center;gap:7px}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px}
-text{font-family:Geist,system-ui,sans-serif}
-text.eyebrow{font-family:"Geist Mono",ui-monospace,monospace;font-size:7.5px;letter-spacing:.12em}
+text{font-family:"Source Sans 3",system-ui,sans-serif}
+text.eyebrow{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:7.5px;letter-spacing:.12em}
 text.name{font-size:12px;font-weight:600}
 text.sub{font-size:9px}
-text.key,text.mode{font-family:"Geist Mono",ui-monospace,monospace;font-size:8px}
-text.label{font-family:"Geist Mono",ui-monospace,monospace;font-size:8px;letter-spacing:.08em}
+text.key,text.mode{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:8px}
+text.label{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:8px;letter-spacing:.08em}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0}
 table.grid-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:13px}
 table.grid-table caption{caption-side:top;text-align:left;font-weight:600;font-size:13px;margin:0 0 8px;color:var(--ink)}
@@ -1170,8 +1170,8 @@ table.grid-table th{text-align:left;font-weight:600;font-size:11px;text-transfor
 table.grid-table td{padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 ul{margin:6px 0 14px;padding-left:18px}
 li{margin-bottom:5px}
-.ph{background:rgba(235,108,54,.12);color:var(--accent-ink);border-bottom:1px dashed var(--accent);padding:0 2px;border-radius:2px}
-.aside{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:15px;color:var(--muted);margin:40px 0;padding:0 0 0 18px;border-left:2px solid var(--accent)}
+.ph{background:rgba(140,29,64,.10);color:var(--accent-ink);border-bottom:1px dashed var(--accent);padding:0 2px;border-radius:2px}
+.aside{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:15px;color:var(--muted);margin:40px 0;padding:0 0 0 18px;border-left:2px solid var(--accent)}
 .appendix{margin-top:0;padding-top:0}
 footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);color:var(--muted);font-size:12px}
 footer a{color:var(--link)}
@@ -1363,7 +1363,7 @@ def build(spec):
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{esc(meta.get("page_title", meta.get("title", "Repository profile")))}</title>'
             '<link rel="preconnect" href="https://fonts.googleapis.com">'
-            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;600&family=Geist+Mono:wght@400;600&display=swap">'
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">'
             f'<style>{CSS}</style></head><body>' + "".join(parts) + '</body></html>')
     return pretty_html(html)
 

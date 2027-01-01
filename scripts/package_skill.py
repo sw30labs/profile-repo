@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL_NAME = "profile-repo"
 SKIP_DIRS = {".git", ".github", "dist", "out", "__pycache__", ".venv", ".mypy_cache"}
 SKIP_FILES = {".DS_Store", ".env", ".gitignore"}
-VERSION_RE = re.compile(r"^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$", re.M)
+VERSION_RE = re.compile(r"^version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?)\s*$", re.M)
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n", re.S)
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
