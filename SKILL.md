@@ -1,7 +1,7 @@
 ---
 name: profile-repo
-description: "Use when profiling a repo into an illustrated HTML page."
-version: 1.1.0
+description: "Use when profiling a repo into an illustrated HTML page. Crimson re-skin."
+version: 1.2.0-crimson
 author: Nicolas Cravino
 license: MIT
 platforms: [linux, macos, windows]

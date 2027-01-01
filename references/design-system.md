@@ -8,13 +8,13 @@ Adapted from the MIT-licensed `diagram-design` skill by Cathryn Lavery
 
 | Role | Value | Use |
 |---|---|---|
-| paper | `#f5f5f5` | page and mask fill |
-| ink | `#2d3142` | primary text and strokes |
-| muted | `#4f5d75` | default connectors, sub-lines |
-| soft | `#5c6578` | eyebrows, secondary strokes |
-| accent | `#eb6c36` | one or two focal elements per figure, never a signalling system |
-| link | `#2e5aa8` | data crossing the system edge, external calls |
-| rule | `rgba(45,49,66,0.10)` | hairlines |
+| paper | `#f6f1ea` | page and mask fill |
+| ink | `#231a20` | primary text and strokes |
+| muted | `#6e5b63` | default connectors, sub-lines |
+| soft | `#8a7680` | eyebrows, secondary strokes |
+| accent | `#8c1d40` | one or two focal elements per figure, never a signalling system |
+| link | `#2f4b7c` | data crossing the system edge, external calls |
+| rule | `rgba(35,26,32,0.12)` | hairlines |
 
 ## Box treatments
 
@@ -29,11 +29,11 @@ Never give every box the same treatment.
 
 ## Type
 
-- Title: Instrument Serif 1.75rem (h1 only).
-- Box names: Geist 12px/600. Sub-lines: Geist 9px.
-- Eyebrows and type tags: Geist Mono 7.5px, upper case, tracked.
-- Connector labels: Geist Mono 8px, upper case, at most 14 characters.
-- Aside: Instrument Serif italic 15px.
+- Title: Source Serif 4 1.75rem (h1 only).
+- Box names: Source Sans 3 12px/600. Sub-lines: Source Sans 3 9px.
+- Eyebrows and type tags: JetBrains Mono 7.5px, upper case, tracked.
+- Connector labels: JetBrains Mono 8px, upper case, at most 14 characters.
+- Aside: Source Serif 4 italic 15px.
 
 Mono is for technical content only: field names, versions, tags. People's names are always sans.
 
